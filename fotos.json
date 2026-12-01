@@ -1,6 +1,56 @@
 {
   "fotos": [
     {
+      "src": "images/fantail.jpg",
+      "ancho": 2000,
+      "alto": 1576,
+      "color": "#fefefe",
+      "marca": "arriba-oscura",
+      "titulo": "Fantail",
+      "especie": "Rhipidura fuliginosa",
+      "categoria": "Aves",
+      "lugar": "Christchurch, Nueva Zelanda",
+      "fecha": "Octubre 2026",
+      "descripcion": "Este bichito simpátiquísimo es un New Zealand Fantail ó pīwakawaka (𝘙𝘩𝘪𝘱𝘪𝘥𝘶𝘳𝘢 𝘧𝘶𝘭𝘪𝘨𝘪𝘯𝘰𝘴𝘢), una de las figuritas infaltables de ese país.\nTienen dos morfos de color: el bayo (fotos 1, 2, y 5) y en menor proporción el negro (fotos 3 y 4).\nSe alimentan de insectos, por lo general voladores, y arañas (y a veces algunas semillas).\nSon muy curiosos y tienen mucha energía, y tanto el macho como la hembra son muy vocales, cantan sin parar, al punto que es el primer sonido que aprendés a reconocer en el país.\nSu nombre alude a que mientras curiosea abre la cola en forma de abanico (como en la última foto).\nEs una de las especies que me dejó enamorada, y no podía parar de sacarle fotitos.",
+      "extras": [
+        {
+          "src": "images/fantail-2.jpg",
+          "ancho": 2000,
+          "alto": 1590,
+          "color": "#2b2a20",
+          "marca": "abajo-clara"
+        },
+        {
+          "src": "images/fantail-3.jpg",
+          "ancho": 2000,
+          "alto": 1588,
+          "color": "#272115",
+          "marca": "arriba-clara"
+        },
+        {
+          "src": "images/fantail-4.jpg",
+          "ancho": 2000,
+          "alto": 1493,
+          "color": "#bac0c6",
+          "marca": "arriba-oscura"
+        },
+        {
+          "src": "images/fantail-5.jpg",
+          "ancho": 2000,
+          "alto": 1471,
+          "color": "#2a2829",
+          "marca": "arriba-oscura"
+        },
+        {
+          "src": "images/fantail-6.jpg",
+          "ancho": 2000,
+          "alto": 1539,
+          "color": "#6d6564",
+          "marca": "arriba-clara"
+        }
+      ]
+    },
+    {
       "src": "images/shelduck2-1-de-1.jpg",
       "ancho": 2000,
       "alto": 1540,
