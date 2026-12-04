@@ -111,6 +111,8 @@ fetch("fotos.json" + sinCache)
     construirFiltros();
     renderizar();
     abrirDesdeLink();   // si entraron con un link a una foto puntual
+    armarEspecies();
+    sitioListo.then(armarMapa);
   })
   .catch(err => {
     console.error("No se pudo cargar fotos.json:", err);
@@ -120,8 +122,10 @@ fetch("fotos.json" + sinCache)
   });
 
 // "Sobre Milagros": si sitio.json no está, queda el texto que trae index.html
-fetch("sitio.json" + sinCache)
+const sitioListo = fetch("sitio.json" + sinCache)
   .then(r => (r.ok ? r.json() : null))
+  .catch(() => null);
+sitioListo
   .then(sitio => {
     const sobre = sitio && sitio.sobre;
     const img = document.getElementById("sobre-foto");
@@ -272,7 +276,7 @@ function renderizar() {
     return col;
   });
   const altura = new Array(n).fill(0);
-  fotosVisibles.forEach((foto, i) => {
+  (conjunto ? conjunto.antes : fotosVisibles).forEach((foto, i) => {
     let c = 0;                            // columna más corta (a igual altura, la de la izquierda)
     for (let k = 1; k < n; k++) if (altura[k] < altura[c] - 0.01) c = k;
     columnas[c].appendChild(crearTarjeta(foto, i));
@@ -479,12 +483,12 @@ function transformacion(desde, hasta) {
 }
 
 function miniaturaEnGaleria(foto) {
-  return galeria.querySelector(`.card[data-id="${CSS.escape(idFoto(foto))}"] img`);
+  return (conjunto ? conjunto.contenedor : galeria).querySelector(`[data-id="${CSS.escape(idFoto(foto))}"] img`);
 }
 
 // Se esconde la tarjeta entera (no solo la foto) mientras su foto está en el visor
 function esconderTarjeta(img) {
-  imagenOculta = img.closest(".card");
+  imagenOculta = img.closest("[data-id]");
   imagenOculta.style.visibility = "hidden";
 }
 
@@ -540,6 +544,7 @@ async function ocultarLightbox() {
 
   if (destino) {
     // si la foto quedó fuera de pantalla (se pasaron varias), se acomoda la galería
+    if (conjunto) destino.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const r = destino.getBoundingClientRect();
     if (r.bottom < 60 || r.top > window.innerHeight - 20) {
       // al instante (no "suave"): la foto tiene que volar a donde la tarjeta YA está
@@ -573,6 +578,7 @@ async function ocultarLightbox() {
   ladoVecina = 0;
   mostrarMiniatura();
   document.body.style.overflow = "";
+  if (conjunto) { fotosVisibles = conjunto.antes; conjunto = null; }   // vuelve a la galería
   cerrando = false;
   if (usandoTeclado && focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
 }
@@ -1495,3 +1501,282 @@ document.addEventListener("click", e => { if (!e.target.closest(".nav")) menuAbi
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && navLinks.classList.contains("abierto")) { menuAbierto(false); navMenu.focus(); }
 });
+
+/* ---------- 5. Ver un grupo de fotos (un lugar del mapa, una especie) ----------
+   El visor recorre solo ese grupo; al cerrarlo vuelve a la galería completa. */
+let conjunto = null;   // { antes: fotosVisibles de la galería, contenedor: dónde están sus miniaturas }
+function abrirConjunto(lista, i, contenedor) {
+  if (visorAbierto() || cerrando) return;
+  conjunto = { antes: conjunto ? conjunto.antes : fotosVisibles, contenedor };
+  fotosVisibles = lista;
+  abrirLightbox(i);
+}
+
+function miniaturaChica(foto, ancho) {
+  const img = document.createElement("img");
+  img.src = variante(foto, ancho, 2) || rutaMiniatura(foto.src);
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.addEventListener("error", () => { const m = rutaMiniatura(foto.src); if (!img.src.endsWith(m)) img.src = m; }, { once: true });
+  return img;
+}
+
+const cuantas = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
+const paisDe = lugar => (lugar || "").split(",").pop().trim();
+
+/* ---------- 6. Lista de especies ---------- */
+const especiesLista = document.getElementById("especies-lista");
+const especiesMas = document.getElementById("especies-mas");
+const LIMITE_PLEGADA = () => (window.innerWidth <= 560 ? 8 : window.innerWidth <= 900 ? 12 : 18);
+
+function armarEspecies() {
+  // una entrada por especie (por si hay varias publicaciones del mismo animal)
+  const porEspecie = new Map();
+  for (const f of FOTOS) {
+    const esp = (f.especie || "").trim();
+    if (!esp) continue;
+    const clave = esp.toLowerCase().split(/\s+/).slice(0, 2).join(" ");   // sin subespecie
+    if (!porEspecie.has(clave)) porEspecie.set(clave, []);
+    porEspecie.get(clave).push(f);
+  }
+  const especies = [...porEspecie.values()];
+  if (!especies.length) { document.getElementById("especies").hidden = true; return; }
+  const paises = new Set(FOTOS.map(f => paisDe(f.lugar)).filter(Boolean));
+
+  const numeros = document.getElementById("especies-numeros");
+  numeros.replaceChildren(...[[especies.length, "especie", "especies"], [paises.size, "país", "países"], [new Set(FOTOS.map(f => (f.lugar || "").trim()).filter(Boolean)).size, "lugar", "lugares"]]
+    .map(([n, una, varias]) => {
+      const d = document.createElement("p");
+      const b = document.createElement("strong");
+      b.textContent = n;
+      d.append(b, n === 1 ? una : varias);
+      return d;
+    }));
+
+  const clases = [...CLASES, ...new Set(especies.map(l => l[0].categoria || "Otras"))].filter((c, i, a) => a.indexOf(c) === i);
+  const grupos = [];
+  let orden = 0;
+  for (const clase of clases) {
+    const deClase = especies.filter(l => (l[0].categoria || "Otras") === clase)
+      .sort((a, b) => (a[0].titulo || "").localeCompare(b[0].titulo || "", "es"));
+    if (!deClase.length) continue;
+    const grupo = document.createElement("div");
+    grupo.className = "especies__grupo";
+    const h = document.createElement("h3");
+    h.textContent = clase;
+    const n = document.createElement("span");
+    n.textContent = deClase.length;
+    h.append(" ", n);
+    const ul = document.createElement("ul");
+    ul.className = "especies__lista";
+    for (const lista of deClase) {
+      const f = lista[0];
+      const li = document.createElement("li");
+      li.dataset.orden = orden++;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "especie";
+      b.dataset.id = idFoto(f);
+      const texto = document.createElement("span");
+      texto.className = "especie__texto";
+      const nombre = document.createElement("span");
+      nombre.className = "especie__nombre";
+      nombre.textContent = f.titulo || f.especie;
+      const cientifico = document.createElement("em");
+      cientifico.className = "especie__cientifico";
+      cientifico.textContent = f.especie;
+      const donde = document.createElement("span");
+      donde.className = "especie__lugar";
+      donde.textContent = [...new Set(lista.map(x => paisDe(x.lugar)).filter(Boolean))].join(" · ");
+      texto.append(nombre, cientifico, donde);
+      b.append(miniaturaChica(f, 56), texto);
+      b.addEventListener("click", () => abrirConjunto(lista, 0, li));
+      li.append(b);
+      ul.append(li);
+    }
+    grupo.append(h, ul);
+    grupos.push(grupo);
+  }
+  especiesLista.replaceChildren(...grupos);
+
+  // Plegada: se ven las primeras y un botón para ver todas
+  const total = especies.length;
+  const plegar = plegada => {
+    const limite = LIMITE_PLEGADA();
+    especiesLista.querySelectorAll("li").forEach(li => { li.hidden = plegada && Number(li.dataset.orden) >= limite; });
+    especiesLista.querySelectorAll(".especies__grupo").forEach(g => { g.hidden = ![...g.querySelectorAll("li")].some(li => !li.hidden); });
+    especiesMas.hidden = total <= limite;
+    especiesMas.textContent = plegada ? `Ver las ${total} especies` : "Ver menos";
+    especiesMas.setAttribute("aria-expanded", !plegada);
+  };
+  let plegada = true;
+  plegar(true);
+  especiesMas.onclick = () => {
+    plegada = !plegada;
+    plegar(plegada);
+    if (plegada) document.getElementById("especies").scrollIntoView({ behavior: sinMovimiento.matches ? "auto" : "smooth" });
+  };
+  window.addEventListener("resize", () => { if (plegada) plegar(true); });
+}
+
+/* ---------- 7. Mapa ----------
+   Un punto por localidad, con la cantidad de publicaciones. Los que quedan muy
+   juntos (ej: Anisacate y Alta Gracia, vistos de lejos) se juntan en uno. */
+const mapaCaja = document.getElementById("mapa-caja");
+const mapaLugares = document.getElementById("mapa-lugares");
+const mapaFotos = document.getElementById("mapa-fotos");
+const mapaFila = document.getElementById("mapa-fila");
+let mapa = null, capaPuntos = null, lugaresMapa = [], lugarElegido = null;
+
+function armarMapa(sitio) {
+  const coords = (sitio && sitio.lugares) || {};
+  const porLugar = new Map();
+  for (const f of FOTOS) {
+    const l = (f.lugar || "").trim();
+    const c = coords[l];
+    if (!Array.isArray(c) || c.length < 2) continue;
+    // Del otro lado del mundo (Nueva Zelanda) va "a la izquierda": así entra todo en una vista sin cortar
+    if (!porLugar.has(l)) porLugar.set(l, { nombre: l, lat: +c[0], lng: +c[1] > 100 ? +c[1] - 360 : +c[1], fotos: [] });
+    porLugar.get(l).fotos.push(f);
+  }
+  lugaresMapa = [...porLugar.values()].sort((a, b) => b.fotos.length - a.fotos.length || a.nombre.localeCompare(b.nombre, "es"));
+  if (!lugaresMapa.length) { document.getElementById("mapa").hidden = true; return; }
+
+  // Botones de lugares: sirven sin el mapa (teclado, lector de voz, si el mapa no carga)
+  mapaLugares.replaceChildren(...lugaresMapa.map(lugar => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "filtro";
+    b.setAttribute("aria-pressed", "false");
+    lugar.boton = b;
+    const nombre = document.createElement("span");
+    nombre.textContent = lugar.nombre.replace(/, Argentina$/, "");
+    const n = document.createElement("span");
+    n.className = "filtro__n";
+    n.textContent = lugar.fotos.length;
+    const oculto = document.createElement("span");
+    oculto.className = "solo-lector";
+    oculto.textContent = lugar.fotos.length === 1 ? " publicación" : " publicaciones";
+    b.append(nombre, n, oculto);
+    b.addEventListener("click", () => elegirLugar(lugar, { volar: true }));
+    return b;
+  }));
+
+  // Leaflet se baja recién cuando el mapa está por verse
+  const cargarCuandoSeVea = new IntersectionObserver(entradas => {
+    if (!entradas.some(e => e.isIntersecting)) return;
+    cargarCuandoSeVea.disconnect();
+    cargarLeaflet().then(iniciarMapa).catch(err => {
+      console.warn("No se pudo cargar el mapa:", err);
+      mapaCaja.hidden = true;
+    });
+  }, { rootMargin: "600px 0px" });
+  cargarCuandoSeVea.observe(mapaCaja);
+}
+
+function cargarLeaflet() {
+  if (window.L) return Promise.resolve();
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "css/vendor/leaflet.css";
+  document.head.append(css);
+  return new Promise((ok, mal) => {
+    const s = document.createElement("script");
+    s.src = "js/vendor/leaflet.js";
+    s.onload = ok;
+    s.onerror = mal;
+    document.head.append(s);
+  });
+}
+
+const tactil = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+function iniciarMapa() {
+  mapa = L.map(mapaCaja, {
+    // En el celular un dedo mueve la página (no queda "atrapado" en el mapa); con dos se mueve y se acerca
+    dragging: !tactil,
+    scrollWheelZoom: false,
+    worldCopyJump: true,
+    minZoom: 0,
+    maxZoom: 12,           // de cerca no hace falta: los puntos son localidades
+    zoomSnap: 0.5,
+  });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(mapa);
+  mapa.attributionControl.setPrefix(false);
+  capaPuntos = L.layerGroup().addTo(mapa);
+  verTodos();
+  mapa.on("zoomend", dibujarPuntos);
+  dibujarPuntos();
+  new ResizeObserver(() => mapa.invalidateSize()).observe(mapaCaja);
+}
+
+function verTodos() {
+  const limites = L.latLngBounds(lugaresMapa.map(l => [l.lat, l.lng]));
+  mapa.fitBounds(limites, { padding: [40, 40], maxZoom: 8 });
+}
+
+// Junta los puntos que de lejos quedarían encimados
+function dibujarPuntos() {
+  capaPuntos.clearLayers();
+  const RADIO = 34, z = mapa.getZoom();
+  const grupos = [];
+  for (const lugar of lugaresMapa) {
+    const p = mapa.project([lugar.lat, lugar.lng], z);
+    const cerca = grupos.find(g => g.p.distanceTo(p) < RADIO);
+    if (cerca) cerca.lugares.push(lugar);
+    else grupos.push({ p, lugares: [lugar] });
+  }
+  for (const g of grupos) {
+    const n = g.lugares.reduce((s, l) => s + l.fotos.length, 0);
+    const uno = g.lugares.length === 1;
+    const activo = g.lugares.includes(lugarElegido);
+    const nombre = uno ? g.lugares[0].nombre : g.lugares.map(l => l.nombre.split(",")[0]).join(", ");
+    const icono = L.divIcon({
+      className: "",
+      html: `<span class="punto${uno ? "" : " punto--varios"}${activo ? " activo" : ""}">${n}</span>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 18],
+    });
+    const centro = uno ? [g.lugares[0].lat, g.lugares[0].lng]
+      : L.latLngBounds(g.lugares.map(l => [l.lat, l.lng])).getCenter();
+    const m = L.marker(centro, { icon: icono, title: `${nombre}: ${cuantas(n, "publicación", "publicaciones")}`, alt: nombre, riseOnHover: true });
+    m.on("click", () => {
+      if (uno) elegirLugar(g.lugares[0]);
+      else mapa.flyToBounds(L.latLngBounds(g.lugares.map(l => [l.lat, l.lng])), { padding: [60, 60], maxZoom: 11, duration: 0.8 });
+    });
+    capaPuntos.addLayer(m);
+  }
+}
+
+function elegirLugar(lugar, { volar = false } = {}) {
+  lugarElegido = lugar;
+  for (const l of lugaresMapa) {
+    l.boton.classList.toggle("activo", l === lugar);
+    l.boton.setAttribute("aria-pressed", l === lugar);
+  }
+  if (mapa) {
+    if (volar) mapa.flyTo([lugar.lat, lugar.lng], Math.max(mapa.getZoom(), 9), { duration: sinMovimiento.matches ? 0 : 0.8 });
+    dibujarPuntos();
+  }
+  document.getElementById("mapa-fotos-titulo").textContent = `${lugar.nombre} · ${cuantas(lugar.fotos.length, "publicación", "publicaciones")}`;
+  mapaFila.replaceChildren(...lugar.fotos.map((f, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mapa__foto";
+    b.dataset.id = idFoto(f);
+    const img = miniaturaChica(f, 150);
+    if (f.color) img.style.backgroundColor = f.color;     // color de la foto mientras carga
+    const nombre = document.createElement("span");
+    nombre.textContent = f.titulo || "";
+    b.append(img, nombre);
+    b.addEventListener("click", () => abrirConjunto(lugar.fotos, i, mapaFila));
+    return b;
+  }));
+  mapaFila.scrollLeft = 0;
+  mapaFotos.hidden = false;
+  const r = mapaFotos.getBoundingClientRect();
+  if (r.bottom > window.innerHeight) mapaFotos.scrollIntoView({ block: "nearest", behavior: sinMovimiento.matches ? "auto" : "smooth" });
+}

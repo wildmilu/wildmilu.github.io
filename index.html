@@ -26,7 +26,7 @@
 
   <link rel="preload" href="fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=24">
+  <link rel="stylesheet" href="css/styles.css?v=25">
   <!-- Portada: en el celular baja una versión recortada y más liviana -->
   <link rel="preload" as="image" href="images/portada-movil.jpg" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" as="image" href="images/picaflor-cometa.jpg" media="(min-aspect-ratio: 1/1)">
@@ -59,6 +59,8 @@
     </button>
     <ul class="nav__links" id="nav-links">
       <li><a href="#galeria-sec">Galería</a></li>
+      <li><a href="#mapa">Mapa</a></li>
+      <li><a href="#especies">Especies</a></li>
       <li><a href="#sobre">Sobre Milagros</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul>
@@ -84,6 +86,29 @@
     <p class="section__subtitle">Explorá por aves, mamíferos y más, o mirá todas las fotos</p>
     <div class="filtros" id="filtros"></div>
     <div class="galeria" id="galeria"></div>
+  </section>
+
+  <!-- ===================== MAPA ===================== -->
+  <!-- Un punto por localidad (nunca el lugar exacto). Las coordenadas están en sitio.json ("lugares").
+       El mapa (Leaflet) se baja recién cuando la sección está por aparecer en pantalla. -->
+  <section class="section mapa" id="mapa">
+    <h2 class="section__title">Dónde las encontré</h2>
+    <p class="section__subtitle">Tocá un lugar para ver las fotos que saqué ahí</p>
+    <div class="mapa__caja" id="mapa-caja" role="region" aria-label="Mapa de los lugares"></div>
+    <div class="mapa__lugares" id="mapa-lugares" role="group" aria-label="Lugares"></div>
+    <div class="mapa__fotos" id="mapa-fotos" hidden>
+      <h3 id="mapa-fotos-titulo"></h3>
+      <div class="mapa__fila" id="mapa-fila"></div>
+    </div>
+    <p class="mapa__nota">Las ubicaciones son aproximadas, solo la localidad: así cuidamos a los animales y sus nidos.</p>
+  </section>
+
+  <!-- ===================== LISTA DE ESPECIES ===================== -->
+  <section class="section especies" id="especies">
+    <h2 class="section__title">Mi lista de especies</h2>
+    <div class="especies__numeros" id="especies-numeros"></div>
+    <div id="especies-lista"></div>
+    <button class="especies__mas" id="especies-mas" type="button" aria-controls="especies-lista" aria-expanded="false" hidden></button>
   </section>
 
   <!-- ===================== SOBRE MILAGROS ===================== -->
@@ -171,7 +196,7 @@
   <!-- ⚠️ IMPORTANTE: solo main.js.
        NO debe haber ninguna línea con "js/data.js": ese era el archivo
        de la versión 1. Ahora las fotos se leen desde fotos.json. -->
-  <script src="js/main.js?v=24"></script>
+  <script src="js/main.js?v=25"></script>
 
   <!-- Estadísticas de visitas (GoatCounter: gratis, sin cookies) -->
   <script data-goatcounter="https://wildmilu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

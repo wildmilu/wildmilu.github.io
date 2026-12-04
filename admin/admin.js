@@ -168,6 +168,7 @@ async function publicar(progreso = () => {}) {
     path: CONFIG.archivoDatos, mode: "100644", type: "blob",
     content: JSON.stringify({ fotos }, null, 2) + "\n",
   });
+  await ubicarLugaresNuevos();
   if (JSON.stringify(sitio) !== JSON.stringify(sitioPublicado)) {
     arbol.push({
       path: CONFIG.archivoSitio, mode: "100644", type: "blob",
@@ -182,6 +183,25 @@ async function publicar(progreso = () => {}) {
 
   await cargar();
 }
+
+/* Mapa: cada lugar nuevo se busca en OpenStreetMap y se guarda en sitio.json
+   ("lugares"). Solo la localidad (el centro del pueblo), nunca el punto exacto. */
+async function ubicarLugaresNuevos() {
+  sitio.lugares = sitio.lugares || {};
+  const faltan = [...new Set(fotos.map(f => (f.lugar || "").trim()).filter(Boolean))].filter(l => !sitio.lugares[l]);
+  const sinEncontrar = [];
+  for (const lugar of faltan) {
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=" + encodeURIComponent(lugar));
+      const [encontrado] = r.ok ? await r.json() : [];
+      if (encontrado) sitio.lugares[lugar] = [+(+encontrado.lat).toFixed(3), +(+encontrado.lon).toFixed(3)];
+      else sinEncontrar.push(lugar);
+    } catch { sinEncontrar.push(lugar); }
+    if (faltan.length > 1) await new Promise(r => setTimeout(r, 1100));   // OpenStreetMap pide no más de 1 búsqueda por segundo
+  }
+  lugaresSinMapa = sinEncontrar;
+}
+let lugaresSinMapa = [];
 
 /* =====================================================================
    Imágenes
@@ -1134,7 +1154,8 @@ $("btn-publicar").addEventListener("click", async () => {
       btn.textContent = `Subiendo ${n} de ${total}…`;
       if (total > 10) aviso(`Subiendo fotos: ${n} de ${total}. No cierres esta página.`, false, true);
     });
-    aviso("¡Publicado! 🎉 En 1-2 minutos se ve en la web.");
+    if (lugaresSinMapa.length) aviso(`¡Publicado! Pero no encontré en el mapa: ${lugaresSinMapa.join(" · ")}. Probá escribir el lugar como "Localidad, Provincia, País".`, true, true);
+    else aviso("¡Publicado! 🎉 En 1-2 minutos se ve en la web.");
   } catch (err) {
     aviso(mensajeError(err), true);
   } finally {

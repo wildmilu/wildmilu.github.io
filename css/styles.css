@@ -482,3 +482,115 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--terracota); out
 }
 /* Nombres científicos dentro de las descripciones */
 .lightbox__meta .detalle em, .hoja__texto em { font-style: italic; }
+
+/* ---------- MAPA ---------- */
+.mapa { padding-top: 1.5rem; }
+.mapa__caja {
+  height: min(62vh, 520px); min-height: 300px;
+  border-radius: var(--radio); overflow: hidden;
+  background: #e9e6df; box-shadow: var(--sombra);
+  z-index: 0; isolation: isolate;
+}
+.mapa__caja .leaflet-control-attribution { font-size: 10px; }
+/* el mapa de OpenStreetMap, más suave para que combine con los colores del sitio */
+.mapa__caja .leaflet-tile-pane { filter: saturate(0.55) sepia(0.12) brightness(1.03); }
+.mapa__caja .leaflet-bar a { color: var(--carbon); }
+.punto {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--terracota); color: #fff;
+  font: 600 0.85rem/1 var(--fuente-texto); font-variant-numeric: tabular-nums;
+  border: 3px solid #fff; box-shadow: 0 3px 10px rgba(38, 34, 29, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+.punto--varios { background: var(--verde-bosque); }
+.punto.activo { background: var(--carbon); transform: scale(1.15); }
+.leaflet-marker-icon:hover .punto, .leaflet-marker-icon:focus-visible .punto { transform: scale(1.12); }
+.mapa__lugares {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 0.5rem; margin-top: 1.5rem;
+}
+.mapa__lugares .filtro { padding: 0.4rem 1rem; font-size: 0.85rem; }
+@media (max-width: 700px) {   /* en el celular: una sola fila que se desliza de costado */
+  .mapa__lugares {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; position: relative;
+    margin: 1.25rem -2rem 0; padding: 0 2rem 0.4rem; scrollbar-width: none;
+  }
+  .mapa__lugares::-webkit-scrollbar { display: none; }
+  .mapa__lugares .filtro { flex: 0 0 auto; }
+}
+.mapa__fotos { margin-top: 1.75rem; }
+.mapa__fotos h3 {
+  font-family: var(--fuente-titulo); font-size: 1.3rem; color: var(--verde-bosque);
+  margin-bottom: 0.9rem; text-align: center;
+}
+.mapa__fila {
+  display: flex; gap: 0.75rem; overflow-x: auto; padding: 0.25rem 0.25rem 0.75rem;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+}
+.mapa__fila:has(> :nth-child(5)) { justify-content: flex-start; }
+@media (min-width: 900px) { .mapa__fila { justify-content: center; } .mapa__fila:has(> :nth-child(7)) { justify-content: flex-start; } }
+.mapa__foto {
+  flex: 0 0 auto; width: 150px; scroll-snap-align: start;
+  border: 0; padding: 0; background: none; cursor: pointer; text-align: left;
+  font: inherit; color: var(--carbon);
+}
+.mapa__foto img {
+  display: block; width: 150px; height: 150px; object-fit: cover;
+  border-radius: 10px; background: var(--arena);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.mapa__foto:hover img { transform: translateY(-2px); box-shadow: var(--sombra); }
+.mapa__foto span { display: block; font-size: 0.85rem; margin-top: 0.4rem; line-height: 1.3; }
+.mapa__nota { text-align: center; color: var(--gris-suave); font-size: 0.85rem; margin-top: 1.25rem; }
+@media (max-width: 560px) {
+  .mapa__foto, .mapa__foto img { width: 120px; }
+  .mapa__foto img { height: 120px; }
+}
+
+/* ---------- LISTA DE ESPECIES ---------- */
+.especies { padding-top: 1.5rem; }
+.especies__numeros {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 0.5rem 2.5rem; margin: 0.5rem 0 2.5rem; color: var(--gris-suave);
+}
+.especies__numeros p { text-align: center; font-size: 0.9rem; }
+.especies__numeros strong {
+  display: block; font-family: var(--fuente-titulo); font-weight: 600;
+  font-size: 2.6rem; line-height: 1.1; color: var(--terracota);
+}
+.especies__grupo + .especies__grupo { margin-top: 2rem; }
+.especies__grupo h3 {
+  font-family: var(--fuente-titulo); font-size: 1.35rem; color: var(--verde-bosque);
+  border-bottom: 1px solid var(--arena); padding-bottom: 0.4rem; margin-bottom: 0.75rem;
+}
+.especies__grupo h3 span { font-family: var(--fuente-texto); font-size: 0.85rem; color: var(--gris-suave); font-weight: 400; }
+.especies__lista {
+  list-style: none; display: grid; gap: 0.35rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+}
+.especie {
+  display: flex; align-items: center; gap: 0.85rem; width: 100%;
+  padding: 0.45rem; border: 0; border-radius: 12px; background: none;
+  font: inherit; color: var(--carbon); text-align: left; cursor: pointer;
+  transition: background 0.2s ease;
+}
+.especie:hover { background: #fff; }
+.especie img {
+  flex: 0 0 auto; width: 56px; height: 56px; border-radius: 50%;
+  object-fit: cover; background: var(--arena);
+}
+.especie__texto { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.especie__nombre { font-weight: 500; }
+.especie__cientifico { font-size: 0.85rem; color: #4a453c; }
+.especie__lugar { font-size: 0.75rem; color: var(--gris-suave); }
+.especies__mas {
+  display: block; margin: 1.75rem auto 0;
+  border: 1px solid var(--verde-bosque); background: none; color: var(--verde-bosque);
+  padding: 0.6rem 1.6rem; border-radius: 50px; cursor: pointer;
+  font: 500 0.9rem var(--fuente-texto); transition: all 0.2s;
+}
+.especies__mas:hover { background: var(--verde-bosque); color: #fff; }
+.especies__mas[hidden] { display: none; }
+@media (max-width: 560px) { .mapa__caja { height: min(52vh, 420px); } }

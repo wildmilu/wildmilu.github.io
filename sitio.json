@@ -2,5 +2,59 @@
   "sobre": {
     "foto": "images/perfil-mwid90xw.jpg",
     "texto": "Hola! Soy Milagros, Bióloga (paleo-ornitóloga) cordobesa. Me apasiona la naturaleza, y mi plan es contagiar esa pasión a quien me cruce, a través de mis fotos - y algún que otro datito curioso-.\nBienvenidos -casi literalmente- a mi patio. \nGracias por leerme🐦"
+  },
+  "lugares": {
+    "Alta Gracia, Córdoba, Argentina": [
+      -31.658,
+      -64.434
+    ],
+    "Anisacate, Córdoba, Argentina": [
+      -31.732,
+      -64.398
+    ],
+    "Christchurch, Nueva Zelanda": [
+      -43.531,
+      172.636
+    ],
+    "Córdoba, Córdoba, Argentina": [
+      -31.417,
+      -64.183
+    ],
+    "Edimburgo, Escocia": [
+      55.953,
+      -3.188
+    ],
+    "Esteros del Iberá, Corrientes, Argentina": [
+      -28.106,
+      -56.923
+    ],
+    "Isla de Skye, Escocia": [
+      57.363,
+      -6.302
+    ],
+    "Islas de Pembrokeshire, Gales": [
+      51.737,
+      -5.297
+    ],
+    "Londres, Inglaterra": [
+      51.507,
+      -0.128
+    ],
+    "Los Aromos, Córdoba, Argentina": [
+      -31.737,
+      -64.435
+    ],
+    "Nueva Zelanda": [
+      -41.5,
+      172.834
+    ],
+    "Pampa de Achala, Córdoba, Argentina": [
+      -31.72,
+      -65.003
+    ],
+    "Tanti, Córdoba, Argentina": [
+      -31.355,
+      -64.592
+    ]
   }
 }

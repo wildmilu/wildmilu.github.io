@@ -111,6 +111,14 @@ mandarla por WhatsApp, Instagram, etc. Quien abra el link ve directo esa foto.
 Mantené apretado el **⠿** de la izquierda de una foto y arrastrala a su lugar
 (o usá las flechitas **↑ ↓**) → **Publicar**.
 
+## 🗺️ El mapa y la lista de especies
+Se arman solos con lo que cargás en cada foto:
+- **Lugar** → aparece en el mapa. Escribilo como **"Localidad, Provincia, País"**
+  (ej: *Anisacate, Córdoba, Argentina*). Al publicar, el panel lo busca y marca
+  el **centro del pueblo**, nunca el lugar exacto. Si no lo encuentra, te avisa.
+- **Especie** (nombre científico) → suma a la lista de especies.
+- **Clase** (Aves, Mamíferos…) → el grupo en la lista.
+
 ## 🗑️ Borrar una foto
 **Borrar** → confirmar → **Publicar**.
 
