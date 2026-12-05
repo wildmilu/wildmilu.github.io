@@ -1554,70 +1554,90 @@ function armarEspecies() {
       return d;
     }));
 
-  const clases = [...CLASES, ...new Set(especies.map(l => l[0].categoria || "Otras"))].filter((c, i, a) => a.indexOf(c) === i);
-  const grupos = [];
-  let orden = 0;
-  for (const clase of clases) {
-    const deClase = especies.filter(l => (l[0].categoria || "Otras") === clase)
-      .sort((a, b) => (a[0].titulo || "").localeCompare(b[0].titulo || "", "es"));
-    if (!deClase.length) continue;
-    const grupo = document.createElement("div");
-    grupo.className = "especies__grupo";
-    const h = document.createElement("h3");
-    h.textContent = clase;
-    const n = document.createElement("span");
-    n.textContent = deClase.length;
-    h.append(" ", n);
-    const ul = document.createElement("ul");
-    ul.className = "especies__lista";
-    for (const lista of deClase) {
-      const f = lista[0];
-      const li = document.createElement("li");
-      li.dataset.orden = orden++;
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "especie";
-      b.dataset.id = idFoto(f);
-      const texto = document.createElement("span");
-      texto.className = "especie__texto";
-      const nombre = document.createElement("span");
-      nombre.className = "especie__nombre";
-      nombre.textContent = f.titulo || f.especie;
-      const cientifico = document.createElement("em");
-      cientifico.className = "especie__cientifico";
-      cientifico.textContent = f.especie;
-      const donde = document.createElement("span");
-      donde.className = "especie__lugar";
-      donde.textContent = [...new Set(lista.map(x => paisDe(x.lugar)).filter(Boolean))].join(" · ");
-      texto.append(nombre, cientifico, donde);
-      b.append(miniaturaChica(f, 56), texto);
-      b.addEventListener("click", () => abrirConjunto(lista, 0, li));
-      li.append(b);
-      ul.append(li);
-    }
-    grupo.append(h, ul);
-    grupos.push(grupo);
-  }
-  especiesLista.replaceChildren(...grupos);
+  const clases = [...CLASES, ...new Set(especies.map(l => l[0].categoria || "Otras"))]
+    .filter((c, i, a) => a.indexOf(c) === i)
+    .map(clase => ({ clase, especies: especies.filter(l => (l[0].categoria || "Otras") === clase)
+      .sort((a, b) => (a[0].titulo || "").localeCompare(b[0].titulo || "", "es")) }))
+    .filter(g => g.especies.length);
 
-  // Plegada: se ven las primeras y un botón para ver todas
-  const total = especies.length;
-  const plegar = plegada => {
-    const limite = LIMITE_PLEGADA();
-    especiesLista.querySelectorAll("li").forEach(li => { li.hidden = plegada && Number(li.dataset.orden) >= limite; });
-    especiesLista.querySelectorAll(".especies__grupo").forEach(g => { g.hidden = ![...g.querySelectorAll("li")].some(li => !li.hidden); });
+  // Una solapa por clase (Aves, Mamíferos…): se ve una clase a la vez
+  const ul = document.createElement("ul");
+  ul.className = "especies__lista";
+  especiesLista.replaceChildren(ul);
+  const solapas = document.getElementById("especies-solapas");
+  let actual = null, plegada = true;
+
+  const crearEspecie = lista => {
+    const f = lista[0];
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "especie";
+    b.dataset.id = idFoto(f);
+    const texto = document.createElement("span");
+    texto.className = "especie__texto";
+    const nombre = document.createElement("span");
+    nombre.className = "especie__nombre";
+    nombre.textContent = f.titulo || f.especie;
+    const cientifico = document.createElement("em");
+    cientifico.className = "especie__cientifico";
+    cientifico.textContent = f.especie;
+    const donde = document.createElement("span");
+    donde.className = "especie__lugar";
+    donde.textContent = [...new Set(lista.map(x => paisDe(x.lugar)).filter(Boolean))].join(" · ");
+    texto.append(nombre, cientifico, donde);
+    b.append(miniaturaChica(f, 56), texto);
+    b.addEventListener("click", () => abrirConjunto(lista, 0, li));
+    li.append(b);
+    return li;
+  };
+
+  // Plegada: se ven las primeras de la clase y un botón para ver todas
+  const plegar = () => {
+    const total = actual.especies.length, limite = LIMITE_PLEGADA();
+    [...ul.children].forEach((li, i) => { li.hidden = plegada && i >= limite; });
     especiesMas.hidden = total <= limite;
-    especiesMas.textContent = plegada ? `Ver las ${total} especies` : "Ver menos";
+    especiesMas.textContent = plegada ? `Ver todas (${total})` : "Ver menos";
     especiesMas.setAttribute("aria-expanded", !plegada);
   };
-  let plegada = true;
-  plegar(true);
+
+  const elegirClase = grupo => {
+    actual = grupo;
+    plegada = true;
+    for (const b of solapas.children) {
+      b.classList.toggle("activo", b.grupo === grupo);
+      b.setAttribute("aria-pressed", b.grupo === grupo);
+    }
+    ul.replaceChildren(...grupo.especies.map(crearEspecie));
+    plegar();
+  };
+
+  solapas.replaceChildren(...clases.map(grupo => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "filtro";
+    b.grupo = grupo;
+    const nombre = document.createElement("span");
+    nombre.textContent = grupo.clase;
+    const n = document.createElement("span");
+    n.className = "filtro__n";
+    n.textContent = grupo.especies.length;
+    const oculto = document.createElement("span");
+    oculto.className = "solo-lector";
+    oculto.textContent = grupo.especies.length === 1 ? " especie" : " especies";
+    b.append(nombre, n, oculto);
+    b.addEventListener("click", () => { if (grupo !== actual) elegirClase(grupo); });
+    return b;
+  }));
+  solapas.hidden = clases.length < 2;
+  elegirClase(clases[0]);
+
   especiesMas.onclick = () => {
     plegada = !plegada;
-    plegar(plegada);
+    plegar();
     if (plegada) document.getElementById("especies").scrollIntoView({ behavior: sinMovimiento.matches ? "auto" : "smooth" });
   };
-  window.addEventListener("resize", () => { if (plegada) plegar(true); });
+  window.addEventListener("resize", () => { if (plegada) plegar(); });
 }
 
 /* ---------- 7. Mapa ----------
