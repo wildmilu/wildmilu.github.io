@@ -560,12 +560,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--terracota); out
   display: block; font-family: var(--fuente-titulo); font-weight: 600;
   font-size: 2.6rem; line-height: 1.1; color: var(--terracota);
 }
-.especies__grupo + .especies__grupo { margin-top: 2rem; }
-.especies__grupo h3 {
-  font-family: var(--fuente-titulo); font-size: 1.35rem; color: var(--verde-bosque);
-  border-bottom: 1px solid var(--arena); padding-bottom: 0.4rem; margin-bottom: 0.75rem;
-}
-.especies__grupo h3 span { font-family: var(--fuente-texto); font-size: 0.85rem; color: var(--gris-suave); font-weight: 400; }
+.especies__solapas { margin-bottom: 1.75rem; }
+.especies__solapas[hidden] { display: none; }
 .especies__lista {
   list-style: none; display: grid; gap: 0.35rem 1.5rem;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
