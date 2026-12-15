@@ -1,6 +1,57 @@
 {
   "fotos": [
     {
+      "src": "images/tui.jpg",
+      "ancho": 2000,
+      "alto": 1464,
+      "color": "#191e2c",
+      "marca": "abajo-clara",
+      "titulo": "Tui",
+      "especie": "Prosthemadera novaeseelandiae",
+      "categoria": "Aves",
+      "lugar": "Auckland, Nueva Zelanda",
+      "fecha": "Octubre 2026",
+      "descripcion": "Se que digo lo mismo de todas las aves pero definitivamente el Tui (𝘗𝘳𝘰𝘴𝘵𝘩𝘦𝘮𝘢𝘥𝘦𝘳𝘢 𝘯𝘰𝘷𝘢𝘦𝘴𝘦𝘦𝘭𝘢𝘯𝘥𝘪𝘢𝘦) se llevó mi corazón en este viaje (y sino pregúntenle a marido cuánto tiempo pasamos persiguiendolo para conseguir las fotos, o cómo entraba en crisis cada vez que lo escuchaba).\nEndémico de Nueva Zelanda, es un bichito bastante grande (unos 30 cm), que se distingue por su par de mechones blancos en forma de bolitas.\nUna leyenda maorí cuenta que Dios le pidió al Tui que viva en el suelo del bosque para ocuparse de las pestes, pero eso significaría perder la habilidad de volar entonces el Tui se negó, y fue marcado con esas plumas blancas como \"cobarde\". Y el ave que se ofreció voluntaria para la tarea que el Tui rechazó fue el Kiwi!.\nEl resto de su cuerpo combina varios colores iridiscentes azul oscuro, verde-violeta o incluso dorado.\nEs melífera, lo que significa que se alimenta de néctar o melaza. A esto lo complementa con algunos invertebrados, semillas, o frutos.\nA su canto lo puedo describir únicamente como la versión aviana de R2D2, les dejo este link con un videito para que lo escuchen ustedes: https://www.youtube.com/shorts/sgDqOAumWp8\n\nP.D.: No quedé muy conforme con las fotos... tendré que volver 😂",
+      "extras": [
+        {
+          "src": "images/tui-2.jpg",
+          "ancho": 2000,
+          "alto": 1493,
+          "color": "#333037",
+          "marca": "abajo-clara"
+        },
+        {
+          "src": "images/tui-3.jpg",
+          "ancho": 2000,
+          "alto": 1493,
+          "color": "#8f8f6c",
+          "marca": "arriba-oscura"
+        }
+      ]
+    },
+    {
+      "src": "images/welcome-swallow.jpg",
+      "ancho": 2000,
+      "alto": 1333,
+      "color": "#212b4f",
+      "marca": "arriba-clara",
+      "titulo": "Welcome swallow",
+      "especie": "Hirundo neoxena",
+      "categoria": "Aves",
+      "lugar": "Christchurch, Nueva Zelanda",
+      "fecha": "Octubre 2026",
+      "descripcion": "El Welcome swallow (𝘏𝘪𝘳𝘶𝘯𝘥𝘰 𝘯𝘦𝘰𝘹𝘦𝘯𝘢) es una golondrina de Australia, que se auto-introdujo en Nueva Zelanda (en donde ya se considera nativa) y Tasmania.\nMide unos 15 cm, de colores azul metálico y anaranjado. La hembra y el macho se distinguen únicamente por detallitos del largo de la cola, pero en cuanto a colores son iguales.\nEs bastante inquieta. Es muy común verla volando en cualquier hábitat en busca de insectos para comer (aunque eso aplica a la mayoría de las golondrinas).\n🌱Su nombre (welcome - bienvenida) viene de cómo los marineros sabían que estaban cerca de tierra cuando veían a estas golondrinas dándoles la bienvenida.",
+      "extras": [
+        {
+          "src": "images/welcome-swallow-2.jpg",
+          "ancho": 2000,
+          "alto": 1482,
+          "color": "#c2c8f4",
+          "marca": "arriba-oscura"
+        }
+      ]
+    },
+    {
       "src": "images/fantail.jpg",
       "ancho": 2000,
       "alto": 1576,
@@ -159,16 +210,16 @@
     },
     {
       "src": "images/robin2-1-de-1.jpg",
-      "titulo": "Petirrojo",
-      "especie": "Erithacus rubecula",
-      "categoria": "Aves",
-      "lugar": "",
-      "fecha": "Septiembre 2026",
-      "descripcion": "Este es un pichón de Petirrojo (Erithacus rubecula).\nEn la segunda foto tienen al adulto, muy hermoso sin dudas. Mide unos 14 cm y tiene mucho carácter para ser tan pequeñito (con lo cual me siento un poco identificada).\nSe alimenta de insectos que busca en el suelo y en la vegetación, en las Islas Británicas y Europa Occidental.\nSe lo usa mucho en tarjetas y adornos navideños, quizás por sus colores que contrastan tanto con la nieve (?), aunque también hay varias historias sobre su rol en el nacimiento de Jesús y otras cuestiones religiosas (desde \"mantener el fuego del establo prendido para el nacimiento\" hasta \"quitarle la corona de espinas a Jesús en la cruz\") las cuales apuntan a explicar su pecho colorado... muy científico todo.\nPodría haber puesto más fotos del adulto? claro que no, pues no me lo encontré tan seguido.\nMe arrepiento? un poco si, pero miren lo que es esa pelotita de plumas!!!!!\n\nP.D.: Mientras leen esto, yo estoy en Nueva Zelanda, participando de la reunión de la Sociedad de Paleontología y Evolución Aviana. Deséenme suerte, y ya verán fotos de los bichitos que me encuentre por acá.",
       "ancho": 2000,
       "alto": 1485,
       "color": "#e4e5ea",
-      "marca": "arriba-oscura"
+      "marca": "arriba-oscura",
+      "titulo": "Petirrojo",
+      "especie": "Erithacus rubecula",
+      "categoria": "Aves",
+      "lugar": "Ashbury, Inglaterra",
+      "fecha": "Julio 2026",
+      "descripcion": "Este es un pichón de Petirrojo (Erithacus rubecula).\nEn la segunda foto tienen al adulto, muy hermoso sin dudas. Mide unos 14 cm y tiene mucho carácter para ser tan pequeñito (con lo cual me siento un poco identificada).\nSe alimenta de insectos que busca en el suelo y en la vegetación, en las Islas Británicas y Europa Occidental.\nSe lo usa mucho en tarjetas y adornos navideños, quizás por sus colores que contrastan tanto con la nieve (?), aunque también hay varias historias sobre su rol en el nacimiento de Jesús y otras cuestiones religiosas (desde \"mantener el fuego del establo prendido para el nacimiento\" hasta \"quitarle la corona de espinas a Jesús en la cruz\") las cuales apuntan a explicar su pecho colorado... muy científico todo.\nPodría haber puesto más fotos del adulto? claro que no, pues no me lo encontré tan seguido.\nMe arrepiento? un poco si, pero miren lo que es esa pelotita de plumas!!!!!\n\nP.D.: Mientras leen esto, yo estoy en Nueva Zelanda, participando de la reunión de la Sociedad de Paleontología y Evolución Aviana. Deséenme suerte, y ya verán fotos de los bichitos que me encuentre por acá."
     },
     {
       "src": "images/ardillita1-1-de-1.jpg",
