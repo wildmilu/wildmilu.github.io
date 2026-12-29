@@ -1,6 +1,50 @@
 {
   "fotos": [
     {
+      "src": "images/pukeko.jpg",
+      "ancho": 2000,
+      "alto": 1541,
+      "color": "#f49ba2",
+      "marca": "arriba-clara",
+      "titulo": "Pukeko",
+      "especie": "Porphyrio melanotus",
+      "categoria": "Aves",
+      "lugar": "Christchurch, Nueva Zelanda",
+      "fecha": "Octubre 2026",
+      "descripcion": "Otra de las figuritas infaltables de Nueva Zelanda, el Australian Swamphen ó Pūkeko (𝘗𝘰𝘳𝘱𝘩𝘺𝘳𝘪𝘰 𝘮𝘦𝘭𝘢𝘯𝘰𝘵𝘶𝘴)\nEste rallidae de hasta 50 cm se encuentra en una gran variedad de humedales en Australia, Nueva Guinea, Nueva Zelanda, y otras islas.\nEs omnívoro, aunque principalmente vegetariano (come brotes, hojas, raices, tallos, etc).\nSu cabeza, pecho, y garganta, son de un azul violeta profundo, y contrastan con el rojo de su pico y escudo. La hembra es similar al macho en cuanto a coloración, aunque de menor tamaño.\nTiene un amplio repertorio de vocalización, el sonido que más se escucha es cuando vocaliza para marcar territorio.\nEn algunos lugares se lo considera una peste, y se puede cazar bajo licencia. Su carne no suele consumirse, pero sus plumas se han usado tradicionalmente para capas maoríes.",
+      "extras": [
+        {
+          "src": "images/pukeko-2.jpg",
+          "ancho": 2000,
+          "alto": 1424,
+          "color": "#292e39",
+          "marca": "arriba-oscura"
+        }
+      ]
+    },
+    {
+      "src": "images/pinzon-dorado-europeo.jpg",
+      "ancho": 2000,
+      "alto": 1526,
+      "color": "#684050",
+      "marca": "arriba-clara",
+      "titulo": "Pinzón Dorado Europeo",
+      "especie": "Carduelis carduelis",
+      "categoria": "Aves",
+      "lugar": "Christchurch, Nueva Zelanda",
+      "fecha": "Octubre 2026",
+      "descripcion": "Este es el Pinzón dorado Europeo (𝘊𝘢𝘳𝘥𝘶𝘦𝘭𝘪𝘴 𝘤𝘢𝘳𝘥𝘶𝘦𝘭𝘪𝘴) una especie muy común desde Europa y norte de Africa, hasta el este de Asia occidenta. Además ha sido intrducida en EEUU, Australia, Nueva Zelanda, y Argentina (aunque nunca vi uno acá todavía).\nSon muy sociables y gregarios, y se alimenta principalmente de semillas (como en las fotos), brotes, frutos, y de vez en cuando algún artópodo. Es bastante acrobático a la hora de conseguir la comida.\nSe han identificado por lo menos 15 vocalizaciones distintas, dependiendo el objetivo de la misma.",
+      "extras": [
+        {
+          "src": "images/pinzon-dorado-europeo-2.jpg",
+          "ancho": 2000,
+          "alto": 1490,
+          "color": "#263014",
+          "marca": "arriba-clara"
+        }
+      ]
+    },
+    {
       "src": "images/tui.jpg",
       "ancho": 2000,
       "alto": 1464,
