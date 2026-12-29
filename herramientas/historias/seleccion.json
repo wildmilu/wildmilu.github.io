@@ -1,0 +1,89 @@
+{
+  "aves": [
+    "Picaflor cometa",
+    "Fantail",
+    "Churrinche",
+    "Monjita",
+    "Jilguero dorado",
+    "Pinzón Dorado Europeo",
+    "Tero",
+    "Masked lapwing",
+    "Puffin",
+    "Pukeko",
+    "Tui",
+    "New Zealand Bellbird",
+    "Benteveo",
+    "Picabuey",
+    "Hornero",
+    "Espinero crestudo"
+  ],
+  "portada": [
+    "Picaflor cometa",
+    "Puffin",
+    "Tui",
+    "Churrinche",
+    "Pinzón Dorado Europeo",
+    "Benteveo"
+  ],
+  "ganadores": [],
+  "ajustes": {
+    "Cuervo común": {
+      "foco": [
+        0.45,
+        0.4
+      ]
+    },
+    "Tui": {
+      "placa": "izq"
+    },
+    "Espinero crestudo": {
+      "src": "images/espinero-crestudo-2.jpg",
+      "foco": [
+        0.55,
+        0.55
+      ],
+      "zoom": 1.25,
+      "zoom_circulo": 2.2,
+      "placa": "izq"
+    },
+    "Masked lapwing": {
+      "src": "images/masked3-1-de-1-2.jpg",
+      "foco": [
+        0.35,
+        0.5
+      ],
+      "zoom_circulo": 1.6
+    },
+    "Pinzón Dorado Europeo": {
+      "src": "images/pinzon-dorado-europeo.jpg",
+      "foco": [
+        0.6,
+        0.55
+      ],
+      "zoom_circulo": 2.0,
+      "placa": "izq"
+    },
+    "Gallineta común": {
+      "placa": "izq",
+      "zoom_circulo": 1.8,
+      "foco": [
+        0.6,
+        0.55
+      ]
+    },
+    "Tero": {
+      "zoom_circulo": 1.8,
+      "foco": [
+        0.6,
+        0.5
+      ]
+    },
+    "Picabuey": {
+      "foco": [
+        0.33,
+        0.68
+      ],
+      "zoom_circulo": 2.2
+    }
+  }
+}
