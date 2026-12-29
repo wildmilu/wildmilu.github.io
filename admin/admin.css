@@ -225,3 +225,16 @@ dialog h2 { font-family: var(--fuente-titulo); color: var(--verde-bosque); }
 .unir summary { cursor: pointer; color: var(--gris-suave); }
 .unir__fila { display: flex; gap: .5rem; margin-top: .4rem; }
 .unir__fila select { flex: 1; min-width: 0; }
+
+/* ---------- Tienda ---------- */
+.sobre-panel:has(+ .tienda-panel) { margin-bottom: .7rem; }
+.tienda-panel { grid-template-columns: 1fr auto; padding-left: 1rem; }
+.tienda-panel p { white-space: normal; }
+#dialogo-tienda h3 { font-size: 1rem; margin-top: 1.4rem; color: var(--verde-bosque); }
+.venta { list-style: none; max-height: 300px; overflow-y: auto; margin-top: .6rem; border: 1px solid var(--arena); border-radius: 10px; }
+.venta li { display: flex; align-items: center; gap: .7rem; padding: .5rem .6rem; font-size: .9rem; }
+.venta li + li { border-top: 1px solid var(--arena); }
+.venta img { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; background: var(--arena); }
+.venta div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.venta small { color: var(--gris-suave); }
+.venta .btn { margin: 0; font-size: .8rem; padding: .45rem .8rem; font-weight: 400; flex: 0 0 auto; }

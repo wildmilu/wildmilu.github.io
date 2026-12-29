@@ -1,0 +1,6 @@
+{
+  "name": "wildmilu-tienda",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}

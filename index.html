@@ -26,7 +26,7 @@
 
   <link rel="preload" href="fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=27">
+  <link rel="stylesheet" href="css/styles.css?v=28">
   <!-- Portada: en el celular baja una versión recortada y más liviana -->
   <link rel="preload" as="image" href="images/portada-movil.jpg" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" as="image" href="images/picaflor-cometa.jpg" media="(min-aspect-ratio: 1/1)">
@@ -61,6 +61,7 @@
       <li><a href="#galeria-sec">Galería</a></li>
       <li><a href="#mapa">Mapa</a></li>
       <li><a href="#especies">Especies</a></li>
+      <li id="nav-tienda" hidden><a href="#tienda">Tienda</a></li>
       <li><a href="#sobre">Sobre Milagros</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul>
@@ -110,6 +111,18 @@
     <div class="filtros especies__solapas" id="especies-solapas" role="group" aria-label="Clases"></div>
     <div id="especies-lista"></div>
     <button class="especies__mas" id="especies-mas" type="button" aria-controls="especies-lista" aria-expanded="false" hidden></button>
+  </section>
+
+  <!-- ===================== TIENDA ===================== -->
+  <!-- La muestra js/tienda.js si tienda.json está activa. Ver TIENDA.md -->
+  <section class="section tienda" id="tienda" hidden>
+    <h2 class="section__title">Llevate una foto</h2>
+    <p class="section__subtitle">En tamaño original y sin marca de agua, para tu pantalla o para imprimirla donde quieras</p>
+    <p class="tienda__precio"><strong id="tienda-precio"></strong> por foto digital</p>
+    <p class="tienda__ejemplo" id="tienda-ejemplo" hidden>Precio y fotos de ejemplo: la tienda todavía no cobra.</p>
+    <div class="tienda__fotos" id="tienda-fotos"></div>
+    <p class="mapa__nota">Pagás con Mercado Pago y la descargás en el momento. Es para uso personal: para usos comerciales, <a href="#contacto">escribime</a>.</p>
+    <p class="mapa__nota"><a id="tienda-compras" hidden>Ver mi última compra</a></p>
   </section>
 
   <!-- ===================== SOBRE MILAGROS ===================== -->
@@ -167,6 +180,7 @@
         <p class="detalle" id="lb-detalle"></p>
         <div class="lightbox__botones">
         <button class="lightbox__mas" id="lb-mas" type="button" hidden>Leer más</button>
+        <button class="lightbox__compartir lightbox__comprar" id="lb-comprar" type="button" hidden><span></span></button>
         <button class="lightbox__compartir" id="lb-compartir" type="button">
           <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           Compartir
@@ -188,6 +202,24 @@
     </div>
   </div>
 
+  <!-- ===================== CARRITO ===================== -->
+  <button class="carrito__abrir" id="carrito-abrir" type="button" hidden><span></span></button>
+  <dialog class="carrito" id="carrito" aria-labelledby="carrito-titulo">
+    <form id="carrito-form">
+      <button class="carrito__cerrar" id="carrito-cerrar" type="button" aria-label="Cerrar">&times;</button>
+      <h2 id="carrito-titulo">Tu compra</h2>
+      <p class="tienda__ejemplo" id="carrito-ejemplo" hidden>Prueba: el precio es de ejemplo y no se cobra nada.</p>
+      <ul class="carrito__lista" id="carrito-lista"></ul>
+      <p class="carrito__total">Total <strong id="carrito-total"></strong></p>
+      <label for="carrito-email">Tu email</label>
+      <input id="carrito-email" type="email" autocomplete="email" maxlength="128" required placeholder="nombre@ejemplo.com">
+      <small>Lo usamos para identificar tu compra si necesitás ayuda. No te mandamos publicidad.</small>
+      <p class="carrito__error" id="carrito-error" role="alert" hidden></p>
+      <button class="tienda__boton" id="carrito-pagar" type="submit">Pagar con Mercado Pago</button>
+      <button class="carrito__seguir" id="carrito-seguir" type="button">Seguir mirando fotos</button>
+    </form>
+  </dialog>
+
   <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
   <button class="arriba" id="arriba" type="button" aria-label="Volver al inicio de la galería">
@@ -197,7 +229,8 @@
   <!-- ⚠️ IMPORTANTE: solo main.js.
        NO debe haber ninguna línea con "js/data.js": ese era el archivo
        de la versión 1. Ahora las fotos se leen desde fotos.json. -->
-  <script src="js/main.js?v=27"></script>
+  <script src="js/main.js?v=28"></script>
+  <script src="js/tienda.js?v=28"></script>
 
   <!-- Estadísticas de visitas (GoatCounter: gratis, sin cookies) -->
   <script data-goatcounter="https://wildmilu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
