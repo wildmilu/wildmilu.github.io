@@ -1,0 +1,16 @@
+{
+  // Servidor de la tienda (Cloudflare Workers). Ver TIENDA.md.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "wildmilu-tienda",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Depósito privado: fotos originales y pedidos. Sin "id": Cloudflare lo crea solo la primera vez.
+  "kv_namespaces": [{ "binding": "DEPOSITO" }],
+  "vars": {
+    // De dónde lee precios y fotos, y a dónde vuelve quien compra.
+    // Sitio de prueba por ahora; para vender de verdad: https://wildmilu.github.io
+    "SITIO": "https://wildmilu.github.io/lab-t8wjo9y",
+    "REPO": "wildmilu/wildmilu.github.io"
+  }
+  // La clave de Mercado Pago NO va acá: se carga en Cloudflare como secreto "MP_TOKEN".
+}

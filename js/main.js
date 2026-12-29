@@ -103,7 +103,7 @@ function fotosDe(ficha) {
 /* ---------- 0. Cargar los datos ---------- */
 const sinCache = "?" + Date.now();   // evita leer una versión vieja
 
-fetch("fotos.json" + sinCache)
+const fotosListas = fetch("fotos.json" + sinCache)   // la usa también js/tienda.js
   .then(r => r.json())
   .then(data => {
     FOTOS = (data.fotos || []).filter(f => f && f.src);  // ignora entradas vacías
@@ -658,6 +658,7 @@ function mostrarFoto({ sinCinta = false } = {}) {
   actualizarPista();
   // "Leer más" solo si la descripción no entra en las líneas visibles
   lbMas.hidden = lbDetalle.hidden || lbDetalle.scrollHeight <= lbDetalle.clientHeight + 1;
+  if (window.alMostrarFoto) alMostrarFoto(foto);   // botón "Comprar" (js/tienda.js); va antes de medir
   lbContador.textContent = `${indiceActual + 1} / ${fotosVisibles.length}`;
   ajustarTamano();              // con los textos ya puestos: sabe cuánto lugar queda para la foto
   if (!sinCinta) armarCinta();
@@ -1505,11 +1506,11 @@ document.addEventListener("keydown", e => {
 /* ---------- 5. Ver un grupo de fotos (un lugar del mapa, una especie) ----------
    El visor recorre solo ese grupo; al cerrarlo vuelve a la galería completa. */
 let conjunto = null;   // { antes: fotosVisibles de la galería, contenedor: dónde están sus miniaturas }
-function abrirConjunto(lista, i, contenedor) {
+function abrirConjunto(lista, i, contenedor, sub = 0) {
   if (visorAbierto() || cerrando) return;
   conjunto = { antes: conjunto ? conjunto.antes : fotosVisibles, contenedor };
   fotosVisibles = lista;
-  abrirLightbox(i);
+  abrirLightbox(i, { sub });
 }
 
 function miniaturaChica(foto, ancho) {

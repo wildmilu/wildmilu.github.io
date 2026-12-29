@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>WildMilu · Panel de Milagros</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="admin.css?v=7">
+  <link rel="stylesheet" href="admin.css?v=8">
 </head>
 <body>
 
@@ -52,6 +52,14 @@
           <p id="sobre-resumen"></p>
         </div>
         <button class="btn btn--suave" id="btn-editar-sobre" type="button">Editar</button>
+      </section>
+
+      <section class="sobre-panel tienda-panel">
+        <div class="sobre-panel__texto">
+          <h2>Tienda</h2>
+          <p id="tienda-resumen"></p>
+        </div>
+        <button class="btn btn--suave" id="btn-editar-tienda" type="button">Editar</button>
       </section>
 
       <div class="encabezado">
@@ -170,10 +178,38 @@
     </form>
   </dialog>
 
+  <!-- ===================== TIENDA ===================== -->
+  <dialog id="dialogo-tienda">
+    <form id="form-tienda" method="dialog" novalidate>
+      <h2>Tienda</h2>
+      <label class="check"><input id="t-activa" type="checkbox"> Mostrar la tienda en el sitio</label>
+      <label for="t-precio">Precio de cada foto digital (en pesos)</label>
+      <input id="t-precio" type="number" min="1" step="1" inputmode="numeric">
+
+      <h3>Fotos a la venta</h3>
+      <p class="ayuda ayuda--chica" id="t-sin-servidor">Para sumar fotos falta conectar el servidor de la tienda (lo hace Pablo).</p>
+      <p class="ayuda ayuda--chica">Tocá <b>Vender</b> y elegí la foto <b>original</b>, sin marca de agua (JPG, PNG o TIFF, hasta 25 MB). Se guarda en un lugar privado: solo la recibe quien la compra.</p>
+      <input class="buscar" id="t-buscar" type="search" placeholder="Buscar foto…" autocomplete="off" aria-label="Buscar foto">
+      <ul class="venta" id="t-fotos"></ul>
+
+      <div id="t-ventas-caja">
+        <h3>Ventas</h3>
+        <p class="ayuda ayuda--chica">Si alguien perdió su link, tocá <b>Renovar y copiar link</b> y mandáselo: le da 7 días más para descargar.</p>
+        <ul class="venta" id="t-ventas"></ul>
+      </div>
+
+      <p class="error" id="t-error" hidden></p>
+      <div class="acciones">
+        <button class="btn btn--suave" type="button" id="btn-cancelar-tienda">Cerrar</button>
+        <button class="btn btn--primario" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="aviso" id="aviso" hidden></div>
 
   <!-- Para reordenar arrastrando (funciona con el dedo en el celular) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.7/Sortable.min.js"></script>
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 </body>
 </html>

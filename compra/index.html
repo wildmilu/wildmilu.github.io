@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <!-- el link de esta página es privado: no se le pasa a otros sitios -->
+  <meta name="referrer" content="no-referrer">
+  <title>Tu compra · WildMilu</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/styles.css?v=28">
+</head>
+<body class="compra">
+  <main class="compra__caja">
+    <a class="nav__logo" href="../">Wild<span>Milu</span></a>
+    <p class="compra__ejemplo" id="simulacion" hidden>Esto es una simulación: no se cobró nada y las descargas no están conectadas.</p>
+    <h1 id="titulo">Revisando tu compra…</h1>
+    <p id="texto" role="status"></p>
+    <ul class="carrito__lista" id="fotos"></ul>
+    <p class="compra__acciones">
+      <button class="tienda__boton" id="copiar" type="button" hidden>Copiar el link de esta página</button>
+      <button class="tienda__boton" id="reintentar" type="button" hidden>Volver a revisar</button>
+    </p>
+    <p class="compra__ayuda">¿Algún problema? Escribinos a <a href="mailto:wildmilu.ph@gmail.com">wildmilu.ph@gmail.com</a> · <a href="../">Volver al sitio</a></p>
+  </main>
+  <script src="../js/compra.js?v=28"></script>
+</body>
+</html>

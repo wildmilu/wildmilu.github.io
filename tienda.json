@@ -1,0 +1,15 @@
+{
+  "activa": true,
+  "servidor": "",
+  "precio": 10000,
+  "fotos": {
+    "picaflor-cometa": {},
+    "pinzon-dorado-europeo": {},
+    "pukeko": {},
+    "tui": {},
+    "vaca-highland": {},
+    "yacare": {},
+    "zorro": {},
+    "churrinche": {}
+  }
+}

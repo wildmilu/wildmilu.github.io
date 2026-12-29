@@ -48,6 +48,20 @@ y no necesitás saber nada de programación.
 > 💡 Si son muchas, publicá en tandas de 15-20: es más cómodo y si se corta
 > internet no perdés todo.
 
+## 🛒 Vender fotos digitales
+
+En **Tienda → Editar** elegís el precio (el mismo para todas) y qué fotos se venden.
+
+1. Buscá la foto y tocá **Vender**.
+2. Elegí el archivo **original**, sin marca de agua y en su tamaño completo (hasta 25 MB).
+   Queda guardado en un lugar privado: solo lo recibe quien la compra.
+3. **Guardar** y después **Publicar**.
+
+Abajo ves las **ventas**. Si alguien perdió su link de descarga, tocá **Renovar y copiar
+link** y mandáselo: le da 7 días más.
+
+> 💡 Vender una foto no cambia la que se ve en la web, que sigue con tu marca de agua.
+
 ## 💧 Marca de agua
 
 Cada foto que subís lleva tu firma (una línea fina y tu nombre), centrada arriba o abajo.

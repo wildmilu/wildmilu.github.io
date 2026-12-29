@@ -17,6 +17,7 @@ const CONFIG = {
   // El panel del sitio de prueba (/lab-t8wjo9y/admin) guarda en la rama "dev"; el real, en "main"
   branch: location.pathname.startsWith("/lab-t8wjo9y/") ? "dev" : "main",
   archivoDatos: "fotos.json",
+  archivoTienda: "tienda.json", // precio y fotos a la venta
   archivoSitio: "sitio.json",   // texto y foto de "Sobre Milagros"
   carpetaImagenes: "images",
   maxLado: 2000,      // px del lado más largo al achicar
@@ -38,6 +39,9 @@ let shaDatos = "";            // sha de fotos.json en ese commit
 let sitio = null;             // { sobre: { foto, texto } } con cambios
 let sitioPublicado = null;    // copia de lo último publicado
 let shaSitio = "";            // sha de sitio.json ("" si todavía no existe)
+let tienda = null;            // { activa, servidor, precio, fotos } con cambios
+let tiendaPublicada = null;
+let shaTienda = "";
 let imagenesNuevas = new Map();   // ruta → { base64, miniatura } (pendientes de subir; miniatura null = sin miniatura)
 let vistasPrevias = new Map();    // ruta → objectURL (para ver fotos aún no desplegadas)
 let cambios = [];             // descripciones para el mensaje del commit
@@ -84,7 +88,7 @@ async function leerArchivo(ruta, commit) {
     const archivo = await gh(`${repo()}/contents/${ruta}?ref=${commit}`);
     return { sha: archivo.sha, datos: JSON.parse(base64ATexto(archivo.content)) };
   } catch (err) {
-    if (err.status === 404 && ruta === CONFIG.archivoSitio) return { sha: "", datos: null };  // todavía no existe
+    if (err.status === 404 && ruta !== CONFIG.archivoDatos) return { sha: "", datos: null };  // todavía no existe
     throw err;
   }
 }
@@ -94,13 +98,17 @@ const SITIO_INICIAL = { sobre: { foto: "images/Perfil.jpeg", texto: "" } };
 
 async function cargar() {
   const ref = await gh(`${repo()}/git/ref/heads/${CONFIG.branch}`);
-  const [datos, datosSitio] = await Promise.all([
+  const [datos, datosSitio, datosTienda] = await Promise.all([
     leerArchivo(CONFIG.archivoDatos, ref.object.sha),
     leerArchivo(CONFIG.archivoSitio, ref.object.sha),
+    leerArchivo(CONFIG.archivoTienda, ref.object.sha),
   ]);
   commitBase = ref.object.sha;
   shaDatos = datos.sha;
   shaSitio = datosSitio.sha;
+  shaTienda = datosTienda.sha;
+  tiendaPublicada = { activa: false, servidor: "", precio: 0, fotos: {}, ...datosTienda.datos };
+  tienda = structuredClone(tiendaPublicada);
   fotosPublicadas = (datos.datos.fotos || []).filter(f => f && f.src);
   fotos = structuredClone(fotosPublicadas);
   sitioPublicado = datosSitio.datos || structuredClone(SITIO_INICIAL);
@@ -136,8 +144,8 @@ async function publicar(progreso = () => {}) {
 
   // Si alguien publicó desde otro dispositivo, no pisamos sus cambios.
   if (cabeza !== commitBase) {
-    const [d, ds] = await Promise.all([leerArchivo(CONFIG.archivoDatos, cabeza), leerArchivo(CONFIG.archivoSitio, cabeza)]);
-    if (d.sha !== shaDatos || ds.sha !== shaSitio) {
+    const [d, ds, dt] = await Promise.all([CONFIG.archivoDatos, CONFIG.archivoSitio, CONFIG.archivoTienda].map(a => leerArchivo(a, cabeza)));
+    if (d.sha !== shaDatos || ds.sha !== shaSitio || dt.sha !== shaTienda) {
       const err = new Error("conflicto");
       err.conflicto = true;
       throw err;
@@ -173,6 +181,13 @@ async function publicar(progreso = () => {}) {
     arbol.push({
       path: CONFIG.archivoSitio, mode: "100644", type: "blob",
       content: JSON.stringify(sitio, null, 2) + "\n",
+    });
+  }
+
+  if (JSON.stringify(tienda) !== JSON.stringify(tiendaPublicada)) {
+    arbol.push({
+      path: CONFIG.archivoTienda, mode: "100644", type: "blob",
+      content: JSON.stringify(tienda, null, 2) + "\n",
     });
   }
 
@@ -439,6 +454,7 @@ function sinAcentos(t) {
 
 function render() {
   renderSobre();
+  renderTienda();
   const lista = $("lista");
   lista.innerHTML = "";
   $("contador").textContent = `(${fotos.length})`;
@@ -1075,6 +1091,161 @@ function guardarSobre(e) {
   render();
 }
 
+/* ---------- Tienda ----------
+   El precio y qué fotos se venden van en tienda.json (se publican como todo lo
+   demás). Las fotos ORIGINALES no pasan por GitHub, que es público: van directo
+   al depósito privado del servidor de la tienda (ver TIENDA.md). */
+const PESO_MAXIMO = 25 * 1024 * 1024;
+const claveVenta = src => rutaRepo(src).split("/").pop().replace(/\.[^.]+$/, "");
+const pesos = n => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+
+async function servidorTienda(ruta, opciones = {}) {
+  const r = await fetch(tienda.servidor + ruta, { ...opciones, headers: { ...opciones.headers, Authorization: "Bearer " + token }, cache: "no-store" });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(datos.error || `El servidor respondió ${r.status}`), { detalle: datos.error });
+  return datos;
+}
+
+const ventaPosible = () => fotos.flatMap(f => fotosDe(f).map((x, i) => ({ src: x.src, ancho: x.ancho, alto: x.alto, clave: claveVenta(x.src), nombre: (f.titulo || "(sin título)") + (i ? ` · foto ${i + 1}` : "") })));
+const estaEnVenta = clave => Object.hasOwn(tienda.fotos, clave);
+
+function renderTienda() {
+  const n = ventaPosible().filter(f => estaEnVenta(f.clave)).length;
+  $("tienda-resumen").textContent = !tienda.activa ? "Cerrada: no se ve en el sitio"
+    : `${n} ${n === 1 ? "foto" : "fotos"} a la venta · ${pesos(tienda.precio)} cada una` + (tienda.servidor ? "" : " · todavía no cobra");
+}
+
+function abrirTienda() {
+  $("t-activa").checked = tienda.activa;
+  $("t-precio").value = tienda.precio || "";
+  $("t-buscar").value = "";
+  $("t-error").hidden = true;
+  $("t-sin-servidor").hidden = !!tienda.servidor;
+  renderFotosTienda();
+  $("t-ventas-caja").hidden = !tienda.servidor;
+  $("dialogo-tienda").showModal();
+  if (tienda.servidor) cargarVentas();
+}
+
+function renderFotosTienda() {
+  const busqueda = sinAcentos($("t-buscar").value.trim());
+  const lista = ventaPosible().filter(f => !busqueda || sinAcentos(f.nombre).includes(busqueda))
+    .sort((a, b) => estaEnVenta(b.clave) - estaEnVenta(a.clave));     // primero las que ya se venden
+  $("t-fotos").replaceChildren(...lista.map(f => {
+    const li = document.createElement("li");
+    const img = document.createElement("img");
+    img.src = urlMiniatura(f.src);
+    img.alt = "";
+    img.loading = "lazy";
+    const texto = document.createElement("div");
+    const nombre = document.createElement("div");
+    nombre.textContent = f.nombre;
+    const estado = document.createElement("small");
+    const venta = tienda.fotos[f.clave];
+    estado.textContent = !venta ? "" : "A la venta" + (venta.ancho ? ` · ${venta.ancho} × ${venta.alto} px` : "");
+    texto.append(nombre, estado);
+    li.append(img, texto);
+    if (venta) {
+      const quitar = document.createElement("button");
+      quitar.type = "button";
+      quitar.className = "btn btn--suave";
+      quitar.textContent = "Quitar";
+      quitar.addEventListener("click", () => {
+        delete tienda.fotos[f.clave];
+        cambios.push(`Quitar de la venta "${f.nombre}"`);
+        renderFotosTienda();
+        render();
+      });
+      li.append(quitar);
+    } else if (tienda.servidor && esPublicada(f.src)) {
+      const poner = document.createElement("label");
+      poner.className = "btn btn--suave";
+      poner.textContent = "Vender";
+      const archivo = document.createElement("input");
+      archivo.type = "file";
+      archivo.accept = "image/jpeg,image/png,image/tiff";
+      archivo.hidden = true;
+      archivo.addEventListener("change", () => { if (archivo.files[0]) subirOriginal(f, archivo.files[0], estado, poner); });
+      poner.append(archivo);
+      li.append(poner);
+    }
+    return li;
+  }));
+}
+
+async function subirOriginal(f, archivo, estado, boton) {
+  if (archivo.size > PESO_MAXIMO) { estado.textContent = "Pesa más de 25 MB: exportala en JPG con un poco menos de calidad."; return; }
+  let medida = {};
+  try {
+    const img = await cargarImagen(archivo);
+    medida = { ancho: img.naturalWidth, alto: img.naturalHeight };
+    // La copia del sitio mide 2000 px: si lo que se sube no es más grande, probablemente no sea el original
+    if (Math.max(medida.ancho, medida.alto) <= CONFIG.maxLado
+      && !confirm(`Esta foto mide ${medida.ancho} × ${medida.alto} px, casi lo mismo que la del sitio. ¿Seguro que es la original?`)) return;
+    const distinta = f.ancho && f.alto && Math.abs((medida.ancho / medida.alto) / (f.ancho / f.alto) - 1) > 0.03;
+    if (distinta && !confirm(`La forma no coincide con la foto del sitio ("${f.nombre}"). ¿Seguro que es la misma foto?`)) return;
+  } catch { /* TIFF: el navegador no lo puede mostrar, pero se puede vender igual */ }
+  boton.hidden = true;
+  estado.textContent = "Subiendo la original…";
+  try {
+    await servidorTienda("/original/" + encodeURIComponent(f.clave), { method: "PUT", headers: { "Content-Type": archivo.type }, body: archivo });
+    tienda.fotos[f.clave] = medida;
+    cambios.push(`Poner a la venta "${f.nombre}"`);
+    render();
+    renderFotosTienda();
+  } catch (err) {
+    boton.hidden = false;
+    estado.textContent = err.detalle || "No se pudo subir. Revisá internet y probá de nuevo.";
+  }
+}
+
+async function cargarVentas() {
+  const lista = $("t-ventas");
+  const mensaje = t => { const li = document.createElement("li"); li.textContent = t; lista.replaceChildren(li); };
+  mensaje("Buscando…");
+  try {
+    const { ventas } = await servidorTienda("/ventas");
+    if (!ventas.length) return mensaje("Todavía no hay ventas.");
+    lista.replaceChildren(...ventas.map(v => {
+      const li = document.createElement("li");
+      const texto = document.createElement("div");
+      const quien = document.createElement("div");
+      quien.textContent = v.email;
+      const detalle = document.createElement("small");
+      detalle.textContent = [new Date(v.pagado).toLocaleDateString("es-AR"), `${v.n} ${v.n === 1 ? "foto" : "fotos"}`, pesos(v.total), v.estado === "devuelta" && "devuelta"].filter(Boolean).join(" · ");
+      texto.append(quien, detalle);
+      li.append(texto);
+      if (v.estado === "pagada") {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn--suave";
+        b.textContent = "Renovar y copiar link";
+        b.addEventListener("click", async () => {
+          b.disabled = true;
+          try {
+            await servidorTienda(`/ventas/${v.clave}/renovar`, { method: "POST" });
+            const link = new URL("../compra/?p=" + v.clave, location.href).href;
+            try { await navigator.clipboard.writeText(link); b.textContent = "Copiado ✓"; } catch { prompt("Copiá este link:", link); }
+          } catch (err) { detalle.textContent = err.detalle || "No se pudo renovar. Probá de nuevo."; }
+          b.disabled = false;
+        });
+        li.append(b);
+      }
+      return li;
+    }));
+  } catch (err) { mensaje(err.detalle || "No se pudieron cargar las ventas."); }
+}
+
+function guardarTienda(e) {
+  e.preventDefault();
+  const precio = Math.round(Number($("t-precio").value)), activa = $("t-activa").checked;
+  if (activa && !(precio > 0)) { $("t-error").textContent = "Falta el precio."; $("t-error").hidden = false; return; }
+  if (precio !== tienda.precio) { tienda.precio = precio; cambios.push(`Precio de las fotos: ${pesos(precio)}`); }
+  if (activa !== tienda.activa) { tienda.activa = activa; cambios.push(activa ? "Abrir la tienda" : "Cerrar la tienda"); }
+  $("dialogo-tienda").close();
+  render();
+}
+
 /* ---------- Login / sesión ---------- */
 function mostrar(vista) {
   $("vista-login").hidden = vista !== "login";
@@ -1123,6 +1294,11 @@ $("btn-agregar").addEventListener("click", () => abrirFormulario());
 $("archivos-varios").addEventListener("change", agregarVarias);
 $("buscar").addEventListener("input", render);
 $("btn-editar-sobre").addEventListener("click", abrirSobre);
+$("btn-editar-tienda").addEventListener("click", abrirTienda);
+$("t-buscar").addEventListener("input", renderFotosTienda);
+$("t-buscar").addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+$("form-tienda").addEventListener("submit", guardarTienda);
+$("btn-cancelar-tienda").addEventListener("click", () => $("dialogo-tienda").close());
 $("btn-cancelar-sobre").addEventListener("click", () => $("dialogo-sobre").close());
 $("perfil-archivo").addEventListener("change", alElegirPerfil);
 $("form-sobre").addEventListener("submit", guardarSobre);
@@ -1139,6 +1315,7 @@ $("btn-descartar").addEventListener("click", () => {
   if (!confirm("¿Descartar todos los cambios sin publicar?")) return;
   fotos = structuredClone(fotosPublicadas);
   sitio = structuredClone(sitioPublicado);
+  tienda = structuredClone(tiendaPublicada);
   imagenesNuevas.clear();
   vistasPrevias.clear();   // si no, las fotos marcadas sin publicar se seguirían viendo con marca
   cambios = [];

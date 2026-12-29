@@ -35,7 +35,7 @@ raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDA = os.path.abspath(os.path.join(raiz, args.salida)) if not os.path.isabs(args.salida) else args.salida
 BASE = args.base.rstrip("/")
 SITIO_URL = "https://wildmilu.github.io" + BASE   # si algún día hay dominio propio, cambiarlo acá
-NO_PUBLICAR = {".git", ".github", "scripts", "_site", "node_modules"}
+NO_PUBLICAR = {".git", ".github", "scripts", "servidor", "_site", "node_modules"}
 ANCHO_MINIATURA = 800
 
 os.chdir(raiz)
