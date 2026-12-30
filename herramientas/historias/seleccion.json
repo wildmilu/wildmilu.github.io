@@ -25,7 +25,18 @@
     "Pinzón Dorado Europeo",
     "Benteveo"
   ],
-  "ganadores": [],
+  "ganadores": [
+    [
+      "Picaflor cometa",
+      "Churrinche",
+      "Jilguero dorado",
+      "Tero",
+      "Puffin",
+      "Tui",
+      "Benteveo",
+      "Hornero"
+    ]
+  ],
   "ajustes": {
     "Cuervo común": {
       "foco": [
@@ -34,7 +45,12 @@
       ]
     },
     "Tui": {
-      "placa": "izq"
+      "placa": "izq",
+      "foco": [
+        0.6,
+        0.45
+      ],
+      "zoom_circulo": 1.2
     },
     "Espinero crestudo": {
       "src": "images/espinero-crestudo-2.jpg",
@@ -72,11 +88,11 @@
       ]
     },
     "Tero": {
-      "zoom_circulo": 1.8,
       "foco": [
-        0.6,
-        0.5
-      ]
+        0.35,
+        0.55
+      ],
+      "zoom_circulo": 1.8
     },
     "Picabuey": {
       "foco": [
@@ -84,6 +100,28 @@
         0.68
       ],
       "zoom_circulo": 2.2
+    },
+    "Jilguero dorado": {
+      "placa": "der",
+      "foco": [
+        0.27,
+        0.45
+      ],
+      "zoom_circulo": 1.8
+    },
+    "Hornero": {
+      "foco": [
+        0.27,
+        0.42
+      ],
+      "zoom_circulo": 1.8
+    },
+    "Churrinche": {
+      "foco": [
+        0.33,
+        0.6
+      ],
+      "zoom_circulo": 1.6
     }
   }
 }
