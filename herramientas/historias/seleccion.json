@@ -4,14 +4,14 @@
     "Fantail",
     "Churrinche",
     "Monjita",
-    "Jilguero dorado",
-    "Pinzón Dorado Europeo",
-    "Tero",
-    "Masked lapwing",
     "Puffin",
     "Pukeko",
     "Tui",
     "New Zealand Bellbird",
+    "Jilguero dorado",
+    "Pinzón Dorado Europeo",
+    "Tero",
+    "Masked lapwing",
     "Benteveo",
     "Picabuey",
     "Hornero",
@@ -29,12 +29,18 @@
     [
       "Picaflor cometa",
       "Churrinche",
-      "Jilguero dorado",
-      "Tero",
       "Puffin",
       "Tui",
+      "Jilguero dorado",
+      "Tero",
       "Benteveo",
       "Hornero"
+    ],
+    [
+      "Picaflor cometa",
+      "Puffin",
+      "Jilguero dorado",
+      "Benteveo"
     ]
   ],
   "ajustes": {
