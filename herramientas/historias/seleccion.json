@@ -136,13 +136,13 @@
   },
   "fotos_final": {
     "Puffin": {
-      "src": "images/puffin-9.jpg",
+      "src": "images/puffin-3.jpg",
       "foco": [
-        0.68,
-        0.3
+        0.37,
+        0.4
       ],
-      "zoom_circulo": 1.5,
-      "placa": "izq"
+      "zoom_circulo": 1.7,
+      "placa": "der"
     },
     "Benteveo": {
       "src": "images/benteveo-2.jpg",
