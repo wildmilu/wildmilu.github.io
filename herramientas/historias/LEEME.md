@@ -13,3 +13,4 @@ Uso: `python3 historias.py` → las imágenes quedan en `salida/`.
 - `ganadores`: una lista por ronda jugada, con las que pasaron. Con cada ronda nueva se generan el cuadro actualizado y los duelos que siguen.
 - `votos_final`: texto de la ganadora (ej. "con el 58 % de los votos").
 - `ajustes`: por ave, otra foto (`src`), recorte (`foco`, `zoom`, `zoom_circulo`) o lado del cartel (`placa`).
+- `fotos_final`: otra foto (con sus ajustes) para las finalistas: se usa en la final, en su lugar del cuadro y en la historia de la ganadora.

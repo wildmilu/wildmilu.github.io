@@ -41,6 +41,10 @@
       "Puffin",
       "Jilguero dorado",
       "Benteveo"
+    ],
+    [
+      "Puffin",
+      "Benteveo"
     ]
   ],
   "ajustes": {
@@ -128,6 +132,26 @@
         0.6
       ],
       "zoom_circulo": 1.6
+    }
+  },
+  "fotos_final": {
+    "Puffin": {
+      "src": "images/puffin-4.jpg",
+      "foco": [
+        0.3,
+        0.3
+      ],
+      "zoom_circulo": 1.7,
+      "placa": "der"
+    },
+    "Benteveo": {
+      "src": "images/benteveo-2.jpg",
+      "foco": [
+        0.46,
+        0.35
+      ],
+      "zoom_circulo": 1.5,
+      "placa": "izq"
     }
   }
 }

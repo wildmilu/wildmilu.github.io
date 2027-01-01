@@ -49,6 +49,10 @@ def centrado(d, y, texto, fuente, color):
 AJUSTES = {}   # src → {"foco": [x, y], "zoom": 1.0, "zoom_circulo": 1.0} (de seleccion.json)
 
 
+FINAL = {}     # título → la misma ave con otra foto, para la final (de "fotos_final")
+en_final = lambda ave: FINAL.get(ave["titulo"], ave) if ave else ave
+
+
 def foto_en(caja, src, foco=(0.5, 0.45), circulo=False):
     """Recorta la foto para llenar la caja (sin deformar). Si el ave está chiquita
     en la foto, "zoom" acerca alrededor de "foco"."""
@@ -300,7 +304,7 @@ def cuadro(aves16, ganadores=(), titulo="El cuadro"):
                 esta = ave_en(ronda, mitad, i, n)
                 siguiente = ave_en(ronda + 1, mitad, i // 2, n // 2) if ronda < 3 else campeona
                 perdio = esta is not None and siguiente is not None and siguiente is not esta
-                circulo(lz, (x, YS[ronda]), R[ronda], esta, apagada=perdio,
+                circulo(lz, (x, YS[ronda]), R[ronda], en_final(esta) if ronda == 3 else esta, apagada=perdio,
                         borde=TERRACOTA if (esta and siguiente is esta) else CREMA)
                 if ronda == 0 and esta:   # nombre debajo (arriba) / encima (abajo)
                     ty = YS[0] + (R[0] + 10 if mitad == 0 else -R[0] - 34)
@@ -309,7 +313,7 @@ def cuadro(aves16, ganadores=(), titulo="El cuadro"):
                     d.rectangle((x - tw / 2 - 4, ty - 2, x + tw / 2 + 4, ty + 26), fill=CREMA)   # tapa la línea
                     d.text((x, ty), corto(esta), font=fl, fill=GRIS if perdio else CARBON, anchor="ma")
     # centro
-    circulo(lz, (W / 2, CENTRO), 108, campeona, borde=TERRACOTA, grosor=8)
+    circulo(lz, (W / 2, CENTRO), 108, en_final(campeona), borde=TERRACOTA, grosor=8)
     # a los costados: el título y en qué ronda va
     d.text((W / 2 - 150, CENTRO - 6), titulo, font=playfair(46), fill=VERDE, anchor="rs")
     d.text((W / 2 - 150, CENTRO + 14), "LA MEJOR AVE", font=poppins(22, "500"), fill=TERRACOTA, anchor="ra")
@@ -351,6 +355,9 @@ if __name__ == "__main__":
     for titulo, aj in SELECCION.get("ajustes", {}).items():   # otra foto o recorte para alguna ave
         por[titulo] = dict(por[titulo], src=aj.get("src", por[titulo]["src"]))
         AJUSTES[por[titulo]["src"]] = aj
+    for titulo, aj in SELECCION.get("fotos_final", {}).items():
+        FINAL[titulo] = dict(por[titulo], src=aj["src"])
+        AJUSTES[aj["src"]] = aj
     aves16 = [por[t] for t in SELECCION["aves"]]
     ganadores = SELECCION.get("ganadores", [])
     destacadas = [por[t] for t in SELECCION.get("portada", SELECCION["aves"][:6])]
@@ -360,10 +367,12 @@ if __name__ == "__main__":
     ronda = len(ganadores)
     if ronda < 4:
         juegan = aves16 if ronda == 0 else [por[t] for t in ganadores[-1]]
+        if ronda == 3:
+            juegan = [en_final(a) for a in juegan]
         for k, img in duelos_de_ronda(juegan, ronda):
             guardar(img, f"03-{RONDAS[ronda].lower()}-duelo-{k + 1}.png")
     else:
-        guardar(ganadora(por[ganadores[3][0]], SELECCION.get("votos_final")), "04-ganadora.png")
+        guardar(ganadora(en_final(por[ganadores[3][0]]), SELECCION.get("votos_final")), "04-ganadora.png")
     # Moldes vacíos
     guardar(portada(aves, molde=True), "molde-portada.png")
     guardar(duelo(molde=True, ronda="Ronda X · Duelo X"), "molde-duelo.png")
